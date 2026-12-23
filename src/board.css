@@ -1,0 +1,107 @@
+.board{display:block;width:100%;height:100%;overflow:visible;user-select:none;-webkit-user-select:none}
+.board text{font-family:var(--sign);font-weight:800;fill:var(--paper);text-anchor:middle;pointer-events:none}
+.board .end{text-anchor:end}.board .start{text-anchor:start}
+.board .big{font-size:27px;letter-spacing:.03em}
+.board .ink{fill:var(--ink)}
+.board .side{font-size:21px;letter-spacing:.04em}
+.board .name{fill:var(--gold);font-size:19px;font-weight:750;letter-spacing:.01em;paint-order:stroke;stroke:var(--night);stroke-width:5px;stroke-linejoin:round}
+
+/* organs */
+.organ{fill:var(--tissue);transition:fill .6s}
+.air path,.air circle{fill:none;stroke:var(--paper);stroke-linecap:round;stroke-linejoin:round}
+.air circle{fill:var(--paper);stroke:none}
+.air .rings{stroke:var(--tissue-dark);stroke-width:2.500}
+.gill{fill:var(--tissue-dark)}
+.threads{fill:none;stroke:var(--tissue);stroke-width:8;stroke-linecap:round}
+.arch{fill:none;stroke:var(--paper);stroke-width:10;stroke-linecap:round}
+.face{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+[data-part=body] .organ{fill:var(--paper)}
+[data-part=body][data-state=starved] .organ{fill:#A9BCD6}
+[data-part=body][data-state=fed] .organ{fill:#FFD3C4}
+.over{pointer-events:none}
+.flood{fill:#9FDCE8;transform:translateY(90px);transition:transform 1.600s ease-in}
+[data-state=flood] .flood{transform:none}
+
+/* the heart */
+.muscle{fill:var(--muscle);stroke-width:4;stroke-linejoin:round}
+.valve{fill:none;stroke:var(--paper);stroke-width:4.500;stroke-linecap:round}
+.blood{fill:var(--deep);stroke:var(--night);stroke-width:3;stroke-linejoin:round;transition:fill .5s}
+.gap{stroke:none}
+.pump{transition:fill .5s,d .5s cubic-bezier(.3,1.500,.6,1)}
+[data-blood=fresh] .blood{fill:var(--fresh)}
+[data-blood=used] .blood{fill:var(--used)}
+[data-blood=mixed] .blood{fill:var(--mixed)}
+.rim{fill:none;stroke:transparent;stroke-width:6;stroke-linejoin:round}
+.part[data-unused]{opacity:.38}
+
+/* choosing parts */
+.catch{fill:transparent;stroke:transparent;stroke-width:16;pointer-events:all}
+.drawing .part{cursor:pointer;touch-action:none;outline:none}
+.drawing .part:hover .organ{filter:brightness(1.060)}
+.part[data-from] .organ,[data-part=body][data-from] .organ{fill:var(--gold)}
+.part[data-from] :is(.muscle,.arch){stroke:var(--gold)}
+.part[data-from] .muscle{fill:var(--gold)}
+.part:focus-visible .organ{stroke:var(--gold);stroke-width:7;paint-order:stroke}
+.part:focus-visible .rim{stroke:var(--gold)}
+.part[data-target]{animation:invite 1.100s ease-in-out infinite alternate}
+@keyframes invite{to{opacity:.68}}
+
+/* vessels */
+.vessel path{fill:none;stroke-linecap:butt}
+.vessel .edge{stroke:var(--night);stroke-width:14}
+.vessel .tube{stroke:var(--gold);stroke-width:7;transition:stroke .5s,stroke-width .5s}
+.over .vessel[data-blood=idle] .tube{stroke-linecap:round;stroke-width:9}
+.vessel .arrow{fill:var(--gold);stroke:var(--night);stroke-width:4;paint-order:stroke;stroke-linejoin:round;transition:fill .5s}
+.vessel .hit{fill:transparent;cursor:pointer;pointer-events:all}
+.vessel path.hit{fill:none;stroke:transparent;stroke-width:34;pointer-events:stroke}
+.begin{fill:var(--gold);stroke:var(--night);stroke-width:4;paint-order:stroke;animation:begin 1.300s ease-in-out infinite alternate}
+@keyframes begin{from{r:6px}to{r:11px}}
+.reach{fill:none;stroke:var(--gold);stroke-width:7;stroke-linecap:round;stroke-dasharray:2 13}
+
+.vessel:is([data-blood=fresh],[data-blood=used],[data-blood=mixed]) .tube{stroke-width:17}
+.vessel:is([data-blood=fresh],[data-blood=used],[data-blood=mixed]) .edge{stroke-width:25}
+.vessel:is([data-blood=fresh],[data-blood=mixed]) .tube{stroke:var(--fresh)}
+.vessel[data-blood=used] .tube{stroke:var(--used)}
+.vessel[data-blood=fresh] .arrow{fill:var(--fresh)}
+.vessel[data-blood=used] .arrow{fill:var(--used)}
+.vessel[data-blood=mixed] .arrow{fill:var(--mixed)}
+.vessel[data-blood=still] .tube{stroke:var(--faint);stroke-dasharray:3 5}
+.vessel[data-blood=still] .arrow{fill:var(--faint)}
+.cells{stroke:var(--night);animation:travel var(--pace) linear infinite}
+.vessel:is([data-blood=fresh],[data-blood=mixed]) .cells{stroke-width:7;stroke-linecap:round;stroke-dasharray:.01 27.990}
+.vessel[data-blood=used] .cells{stroke-width:6;stroke-dasharray:15 13}
+.swirl{stroke:var(--used);stroke-width:17;stroke-dasharray:14 14;stroke-dashoffset:7;animation:swirl var(--pace) linear infinite}
+@keyframes travel{to{stroke-dashoffset:-28}}
+@keyframes swirl{from{stroke-dashoffset:7}to{stroke-dashoffset:-21}}
+.vessel[data-swollen] .tube{stroke-width:27;animation:bulge .8s ease-in-out infinite alternate}
+.vessel[data-swollen] .edge{stroke-width:35}
+@keyframes bulge{to{stroke-width:32}}
+.vessel[data-chosen] .edge{stroke:var(--gold);stroke-width:31}
+.vessel[data-chosen] .arrow{fill:var(--gold)}
+
+.running [data-state=beating]{animation:beat .95s ease-in-out infinite;transform-origin:260px 280px}
+.running.hard [data-state=beating]{animation-duration:.46s}
+.running [data-part=lungs]:not([data-state=flood],[data-unused]){animation:breathe 4s ease-in-out infinite alternate;transform-origin:260px 10px}
+.running.hard [data-part=lungs]:not([data-state=flood],[data-unused]){animation-duration:1.300s}
+@keyframes breathe{to{transform:scale(1.025)}}
+@keyframes beat{0%,38%,100%{transform:scale(1)}14%{transform:scale(1.030)}}
+
+/* small copies of a finished drawing */
+.mini .board text,.mini .air,.mini .valve,.mini .face{display:none}
+.mini .vessel .tube{stroke-width:13}
+.mini .vessel .edge{stroke-width:26}
+
+.silhouette{position:absolute;inset:0;margin:auto;width:112%;height:92%;left:-6%;fill:var(--shade);opacity:0;animation:arrive 1.400s .5s ease-out forwards;pointer-events:none}
+.silhouette .limb,.silhouette .cut{fill:none;stroke:var(--shade);stroke-linecap:round;stroke-linejoin:round}
+.silhouette .cut{stroke:var(--night)}
+/* People are drawn large, so the board sits in the chest. */
+.silhouette.of-mirror path{fill:none;stroke:var(--shade);stroke-width:9;stroke-dasharray:22 13}
+.stage>.silhouette:is(.of-you,.of-mirror,.of-galen){height:156%;inset:-38% -6% auto}
+.stage>.silhouette.of-newborn{height:160%;inset:-46% -6% auto}
+.stage>.silhouette.of-before-birth{height:112%;inset:-8% -6% auto}
+@keyframes arrive{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .cells,.swirl{animation:none!important}
+}
