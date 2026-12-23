@@ -44,3 +44,4 @@ Nobody has tried it yet.
 ## Changes
 
 - December 23, 2026: redrew the heart and the body after feedback that the body looked like a robot. The steps and the counting stayed the same.
+- December 23, 2026: fixed the message for drawings where blood never reaches the body, and the top of the stairs, where the climber's head was cut off. The steps and the counting stayed the same.
