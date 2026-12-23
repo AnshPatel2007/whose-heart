@@ -124,8 +124,8 @@ export function Board({ drawing, label, run, walls, hard, person, baby, names, g
 
   return <svg ref={svg} viewBox="0 0 520 532" className={'board' + (change ? ' drawing' : '') + (run ? ' running' : '') + (hard ? ' hard' : '')} role="group" aria-label={label}>
     <defs>
-      {/* A hair larger than the heart, so no line shows where a vessel crosses its edge. */}
-      <clipPath id={id + 'h'}>{[HEART.right, HEART.left].map(s => <path key={s.valve} d={s.outline} transform="translate(-3.9 -4.3) scale(1.015)" />)}</clipPath>
+      {/* A hair larger than the heart, so no line shows where a vessel crosses its edge. A running heart swells by 3% with each beat, so it gets more room. */}
+      <clipPath id={id + 'h'}>{[HEART.right, HEART.left].map(s => <path key={s.valve} d={s.outline} transform={run ? 'translate(-11.7 -12.6) scale(1.045)' : 'translate(-3.9 -4.3) scale(1.015)'} />)}{run && <rect x="250" y="200" width="20" height="150" />}</clipPath>
       <clipPath id={id + 'l'}><path d={LUNG} /><path d={LUNG} transform={flip} /></clipPath>
     </defs>
     <g aria-hidden="true">
