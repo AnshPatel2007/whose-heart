@@ -222,7 +222,7 @@ export function NewbornStep({ p, set, meet }: { p: Progress; set: Set; meet: Mee
   const d = after ?? born, state = after === null ? atHome('newborn', born) : isHuman(after) ? atHome('you', after) : inPerson(after)
 
   return <Split head={<Title>{after === null ? 'Both loops are moving. Why is no oxygen reaching the body?' : isHuman(after) ? 'Oxygen is reaching the body.' : 'Oxygen gets there now, but there’s a new problem.'}</Title>}
-    board={<Board label={after === null ? 'A newborn’s heart. Choose two vessels to swap.' : 'The newborn’s heart after the operation'} drawing={d} run={state.run} walls={state.walls} pick={after === null ? { chosen, toggle } : undefined} />}
+    board={<Board label={after === null ? 'A newborn’s heart. Choose two vessels to swap.' : 'The newborn’s heart after the operation'} drawing={d} run={state.run} walls={state.walls} baby pick={after === null ? { chosen, toggle } : undefined} />}
     hint={after === null && chosen.length < 2 ? <>{chosen.length ? 'Now tap the other one.' : 'Tap two vessels to swap where they end.'}</> : <Legend />}>
     {after === null ? <>
       <h2>Plan the operation</h2>

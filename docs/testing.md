@@ -43,4 +43,4 @@ Nobody has tried it yet.
 
 ## Changes
 
-None yet.
+- December 23, 2026: redrew the heart and the body after feedback that the body looked like a robot. The steps and the counting stayed the same.

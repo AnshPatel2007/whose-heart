@@ -43,13 +43,41 @@ export const GILL_THREADS = Array.from({ length: 9 }, (_, i) => {
   return `M${x.toFixed(1)} ${y}q${(-20 - 16 * bend).toFixed(1)} -5 ${(-34 - 40 * bend).toFixed(1)} ${(4 + (i - 4) * -1.500).toFixed(1)}`
 }).join('')
 
-/** One side of the heart: a thin-walled chamber on top that receives, and a strong one below that pushes. */
-export const SIDE = 'M224 206Q224 196 233 196H246Q255 196 255 206V366C214 350 172 314 167 270C146 270 128 258 128 234C128 210 148 196 176 196H200C213 196 221 200 224 206Z'
-export const TOP_CHAMBER = 'M176 204H202Q216 204 216 219V244Q216 254 206 254H172C150 254 136 248 136 232C136 214 152 204 176 204Z'
-/** The hollow part of the lower chamber, with its way out at the top. A thicker wall leaves less room inside. */
-export function pump(wall: number): string {
-  const x = 248 - (wall - 7) * .6, y = 366 - wall * 1.900, bend = 1 - wall * .018, at = (...n: number[]) => n.map(v => v.toFixed(1)).join(' ')
-  return `M231 206H248V258Q248 270 ${at(x, 288)}V${at(y)}C${at(x - 41 * bend, y - 16 * bend, 172 + wall, 314 - wall / 2, 167 + wall, 272)}Q${at(167 + wall, 264, 176 + wall, 264)}H231Z`
+type Point = readonly [x: number, y: number]
+/** A soft closed outline through a few points, so nothing in the heart has a hard corner. */
+export function soft(points: readonly Point[], pull = 1 / 6): string {
+  const n = points.length, at = (i: number) => points[(i + n) % n], say = (...v: number[]) => v.map(x => x.toFixed(1)).join(' ')
+  return 'M' + say(...points[0]) + points.map((_, i) => {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]
+    return 'C' + say(b[0] + (c[0] - a[0]) * pull, b[1] + (c[1] - a[1]) * pull, c[0] - (d[0] - b[0]) * pull, c[1] - (d[1] - b[1]) * pull, c[0], c[1])
+  }).join('') + 'Z'
 }
 
-export const PERSON = 'M246 424V434C246 443 236 446 222 449C196 454 180 464 180 490V512H340V490C340 464 324 454 298 449C284 446 274 443 274 434V424Z'
+/**
+ * The heart, facing you: its right side is on your left, and its tip leans toward its left.
+ * Each side has a chamber on top that receives and a pump below that pushes, with its way out beside the middle.
+ */
+export type HeartSide = { outline: string; top: string; valve: number; thin: readonly Point[]; thick: readonly Point[] }
+export const HEART: Record<'right' | 'left', HeartSide> = {
+  right: {
+    outline: 'M258 196C258 189 254 186 246 186H234C226 186 222 190 220 197C208 189 192 186 176 188C146 191 127 212 127 240C127 260 137 273 152 281C156 310 176 337 208 353C226 362 244 368 262 372C263 352 262 330 260 306C258 270 258 232 258 196Z',
+    top: soft([[140, 222], [160, 203], [186, 199], [208, 207], [220, 226], [218, 248], [202, 260], [172, 266], [146, 260], [136, 242]]),
+    valve: 192,
+    thin: [[231, 206], [248, 206], [250, 262], [252, 300], [254, 340], [248, 359], [214, 348], [181, 326], [163, 292], [166, 278], [190, 274], [222, 270], [230, 250]],
+    thick: [[231, 206], [248, 206], [248, 258], [240, 292], [238, 322], [229, 334], [210, 326], [192, 309], [182, 289], [186, 281], [200, 278], [222, 272], [230, 250]]
+  },
+  left: {
+    outline: 'M262 196C262 189 266 186 274 186H286C294 186 298 190 300 197C312 188 328 184 346 186C376 189 396 210 396 238C396 258 387 272 373 281C373 312 354 344 322 366C306 378 288 384 276 380C269 378 266 376 266 372C267 352 266 330 264 306C262 270 262 232 262 196Z',
+    top: soft([[383, 220], [364, 201], [336, 197], [312, 206], [300, 226], [302, 248], [318, 260], [348, 266], [376, 259], [386, 240]]),
+    valve: 330,
+    thin: [[289, 206], [272, 206], [270, 262], [270, 300], [272, 340], [274, 366], [292, 372], [340, 338], [362, 292], [358, 278], [332, 274], [298, 270], [290, 250]],
+    thick: [[289, 206], [272, 206], [272, 258], [281, 292], [284, 318], [289, 338], [303, 338], [329, 314], [342, 289], [338, 281], [322, 278], [298, 272], [290, 250]]
+  }
+}
+export const WALL = { thin: 0, medium: .45, thick: 1 }
+/** The hollow inside a pump. A thicker wall leaves less room. Every version has the same points, so one can melt into another. */
+export const pump = ({ thin, thick }: HeartSide, wall: number) => soft(thin.map(([x, y], i) => [x + (thick[i][0] - x) * wall, y + (thick[i][1] - y) * wall] as const))
+
+/** A body that isn't a person's: soft tissue with fine vessels branching through it, like the airways in the lungs. */
+export const TISSUE = 'M210 457C240 460 280 460 310 457C338 455 353 471 353 491C353 511 338 526 310 524C280 521 240 521 210 524C182 526 167 511 167 491C167 471 182 455 210 457Z'
+export const TINY_VESSELS = 'M181 491H203M189 491C194 484 199 479 208 476M192 491C197 499 203 504 212 506M199 482C200 476 203 472 207 469'

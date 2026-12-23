@@ -19,7 +19,7 @@ const fonts = {
 const styles = ['base.css', 'board.css', 'screens.css']
 
 export function build() {
-  const files = readdirSync('src')
+  const files = readdirSync('src').sort() // the same order on every system, so every build is identical
   const missed = files.filter(name => name.endsWith('.css') && !styles.includes(name))
   if (missed.length) throw new Error('Not in the build: ' + missed.join(', '))
 

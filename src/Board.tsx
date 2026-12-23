@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Press, type ReactNode } from 'react'
 import { PARTS, VESSELS, bit, vesselsOf, type Drawing, type Part, type Run, type Vessel, type Walls } from './circulation.ts'
 import { PART_NAMES, trip, vesselNames, type OwnerId } from './owners.ts'
-import { AIRWAYS, AIR_SACS, ART, GILL, GILL_ARCH, GILL_THREADS, LUNG, PERSON, SIDE, TOP_CHAMBER, pump } from './art.ts'
+import { AIRWAYS, AIR_SACS, ART, GILL, GILL_ARCH, GILL_THREADS, HEART, LUNG, TINY_VESSELS, TISSUE, WALL, pump } from './art.ts'
 import { Icon } from './ui.tsx'
 
 export const keyOf = (v: Vessel) => v.from + '>' + v.to
@@ -13,19 +13,18 @@ const ROUTES: Record<string, Route> = {
   'left>lungs': { d: 'M280.5 264V112', arrow: [280.5, 170, -90] },
   'lungs>right': { d: 'M174 112V232', arrow: [174, 170, 90] },
   'lungs>left': { d: 'M346 112V232', arrow: [346, 170, 90] },
-  'right>body': { d: 'M217 302V470', arrow: [217, 400, 90] },
-  'left>body': { d: 'M303 302V470', arrow: [303, 400, 90] },
-  'body>right': { d: 'M206 466H170Q147 466 147 443V230', arrow: [147, 378, -90] },
-  'body>left': { d: 'M314 466H350Q373 466 373 443V230', arrow: [373, 378, -90] },
+  'right>body': { d: 'M217 302V486', arrow: [217, 412, 90] },
+  'left>body': { d: 'M303 302V486', arrow: [303, 412, 90] },
+  'body>right': { d: 'M206 482H170Q147 482 147 459V230', arrow: [147, 386, -90] },
+  'body>left': { d: 'M314 482H350Q373 482 373 459V230', arrow: [373, 386, -90] },
   'right>left': { d: 'M212 290H308', arrow: [262, 290, 0] },
   'left>right': { d: 'M300 320H220', arrow: [258, 320, 180] },
-  'lungs>body': { d: 'M376 88H462Q486 88 486 112V470Q486 494 462 494H330', arrow: [486, 292, 90] },
-  'body>lungs': { d: 'M190 494H58Q34 494 34 470V112Q34 88 58 88H144', arrow: [34, 292, -90] }
+  'lungs>body': { d: 'M376 88H462Q486 88 486 112V486Q486 510 462 510H326', arrow: [486, 300, 90] },
+  'body>lungs': { d: 'M194 510H58Q34 510 34 486V112Q34 88 58 88H144', arrow: [34, 300, -90] }
 }
-const CENTER: Record<Part, [number, number]> = { lungs: [260, 62], right: [221, 296], left: [299, 296], body: [260, 455] }
+const CENTER: Record<Part, [number, number]> = { lungs: [260, 62], right: [212, 306], left: [312, 306], body: [218, 509] }
 
 const flip = 'translate(520 0) scale(-1 1)'
-const MUSCLE = { thin: 7, medium: 14, thick: 22 }
 
 export type Blood = 'idle' | 'still' | 'fresh' | 'used' | 'mixed'
 export function bloodIn(run: Run | undefined, vessel: Vessel): Blood {
@@ -48,7 +47,8 @@ type Props = {
   run?: Run
   walls?: Walls
   hard?: boolean                                             // the heart is racing
-  person?: boolean                                           // the body is a person instead of a plain shape
+  person?: boolean                                           // the body is a person
+  baby?: boolean                                             // the body is a newborn
   names?: boolean                                            // show the medical names
   gills?: boolean                                            // the owner breathes with gills
   change?: (d: Drawing) => void                              // present when the learner may draw
@@ -56,7 +56,7 @@ type Props = {
   waiting?: (from: Part | null) => void
 }
 
-export function Board({ drawing, label, run, walls, hard, person, names, gills, change, pick, waiting }: Props) {
+export function Board({ drawing, label, run, walls, hard, person, baby, names, gills, change, pick, waiting }: Props) {
   const svg = useRef<SVGSVGElement>(null), id = useId()
   const [from, setFrom] = useState<Part | null>(null)
   const [drag, setDrag] = useState<{ from: Part; x: number; y: number } | null>(null)
@@ -101,20 +101,19 @@ export function Board({ drawing, label, run, walls, hard, person, names, gills, 
     return <g className="part" data-part={p} data-state={state} data-unused={(run && !vesselsOf(drawing).some(v => v.from === p || v.to === p)) || undefined} data-from={from === p || drag?.from === p || undefined} data-target={(from !== null && from !== p) || undefined} {...act}>{shape}</g>
   }
   const half = (side: 'right' | 'left') => {
-    const hollow = pump(MUSCLE[walls?.[side] ?? 'medium'])
-    return part(side, <g transform={side === 'left' ? flip : undefined} data-blood={bloodAt(run, side)}>
-      <path className="catch" d={SIDE} />
-      <path className="muscle" d={SIDE} />
-      <path className="blood" d={TOP_CHAMBER} />
+    const shape = HEART[side], x = shape.valve, hollow = pump(shape, WALL[walls?.[side] ?? 'medium'])
+    return part(side, <g data-blood={bloodAt(run, side)}>
+      <path className="catch" d={shape.outline} /><path className="muscle" d={shape.outline} />
+      <path className="blood" d={shape.top} />
       {/* The same shape twice: browsers that can animate it use the style, and the rest use the attribute. */}
       <path className="blood pump" d={hollow} style={{ d: `path("${hollow}")` } as CSSProperties} />
-      <path className="blood gap" d="M193 252H211V267H193Z" />
-      <path className="valve" d="M191 262l8 14M213 262l-8 14" />
-      <path className="rim" d={SIDE} />
+      <path className="blood gap" d={`M${x - 9} 256H${x + 9}V286H${x - 9}Z`} />
+      <path className="valve" d={`M${x - 11} 266C${x - 9} 276 ${x - 5} 280 ${x - 3} 289M${x + 11} 266C${x + 9} 276 ${x + 5} 280 ${x + 3} 289`} />
+      <path className="rim" d={shape.outline} />
     </g>, run ? 'beating' : undefined)
   }
   const labels = names ? vesselNames(drawing) : {}
-  const mood = !run ? 'M252 415H268' : run.works ? 'M250 411Q260 422 270 411' : 'M251 418Q260 409 269 418'
+  const mood: Mood = !run ? 'calm' : run.works ? 'well' : 'unwell'
   const vessels = vesselsOf(drawing).map(v => {
     const key = keyOf(v), blood = bloodIn(run, v), route = ROUTES[key]
     const look = { className: 'vessel', 'data-blood': blood, 'data-chosen': pick?.chosen.includes(key) || undefined, 'data-swollen': (backed && v.from === 'body') || undefined, style: { '--pace': pace(run?.vessels[VESSELS.indexOf(v)] ?? 1) } as CSSProperties }
@@ -123,9 +122,10 @@ export function Board({ drawing, label, run, walls, hard, person, names, gills, 
     return { key, route, look, tube, press }
   })
 
-  return <svg ref={svg} viewBox="0 0 520 514" className={'board' + (change ? ' drawing' : '') + (run ? ' running' : '') + (hard ? ' hard' : '')} role="group" aria-label={label}>
+  return <svg ref={svg} viewBox="0 0 520 532" className={'board' + (change ? ' drawing' : '') + (run ? ' running' : '') + (hard ? ' hard' : '')} role="group" aria-label={label}>
     <defs>
-      <clipPath id={id + 'h'}><path d={SIDE} /><path d={SIDE} transform={flip} /></clipPath>
+      {/* A hair larger than the heart, so no line shows where a vessel crosses its edge. */}
+      <clipPath id={id + 'h'}>{[HEART.right, HEART.left].map(s => <path key={s.valve} d={s.outline} transform="translate(-3.9 -4.3) scale(1.015)" />)}</clipPath>
       <clipPath id={id + 'l'}><path d={LUNG} /><path d={LUNG} transform={flip} /></clipPath>
     </defs>
     <g aria-hidden="true">
@@ -149,13 +149,12 @@ export function Board({ drawing, label, run, walls, hard, person, names, gills, 
     </g>
     {half('right')}{half('left')}
     <g className="over" aria-hidden="true">
-      <text x="122" y="292" className="side end">RIGHT<tspan x="122" dy="1.050em">SIDE</tspan></text>
-      <text x="398" y="292" className="side start">LEFT<tspan x="398" dy="1.050em">SIDE</tspan></text>
+      <text x="116" y="232" className="side end">RIGHT<tspan x="116" dy="1.050em">SIDE</tspan></text>
+      <text x="406" y="232" className="side start">LEFT<tspan x="406" dy="1.050em">SIDE</tspan></text>
     </g>
-    {part('body', person
-      ? <><path className="catch" d={PERSON} /><circle className="catch" cx="260" cy="404" r="25" /><path className="organ" d={PERSON} /><circle className="organ" cx="260" cy="404" r="25" /><path className="face" d={`M251 400V404M269 400V404${mood}`} /></>
-      : <rect className="organ" x="172" y="442" width="176" height="68" rx="34" />, body)}
-    <g className="over" aria-hidden="true"><text x="260" y={person ? 494 : 486} className="big ink">BODY</text></g>
+    {part('body', person ? <Person mood={mood} /> : baby ? <Baby mood={mood} />
+      : <><path className="organ" d={TISSUE} />{[undefined, flip].map((t, i) => <path key={i} className="tiny" d={TINY_VESSELS} transform={t} />)}</>, body)}
+    <g className="over" aria-hidden="true"><text x="260" y={person ? 516 : baby ? 512 : 501} className={'ink ' + (person || baby ? 'worn' : 'big')}>BODY</text></g>
     {/* Drawn again where a vessel opens into a chamber, so its blood runs into the heart instead of behind it. */}
     <g className="over" aria-hidden="true">
       <g clipPath={`url(#${id}h)`}>{vessels.map(({ key, look, tube }) => <g key={key} {...look}>{tube}</g>)}</g>
@@ -171,6 +170,47 @@ export function Board({ drawing, label, run, walls, hard, person, names, gills, 
       return <text key={key} className={'name ' + (left ? 'end' : 'start')} x={at} y={y - 3}>{a}{b && <tspan x={at} dy="18">{b}</tspan>}</text>
     })}
   </svg>
+}
+
+/* ---------- the two people on the board, drawn by hand ---------- */
+
+type Mood = 'calm' | 'well' | 'unwell'
+const PEOPLE = 'translate(0 14)'
+function Person({ mood }: { mood: Mood }) {
+  return <g transform={PEOPLE}>
+    <path className="catch" d="M230 413C224 387 236 373 260 372C284 373 296 387 290 413L281 449C294 453 312 456 324 463C339 472 343 490 344 514H176C177 490 181 472 196 463C208 456 226 453 239 449Z" />
+    <g transform="translate(0 7)"><path className="hair" d="M230 408C225 383 237 367 260 366C283 367 295 383 290 408C289 415 285 417 283 411H237C235 417 231 415 230 408Z" />
+    </g>
+    <path className="skin" d="M249 422V441C249 447 244 449 238 451L260 470L282 451C276 449 271 447 271 441V422Z" /><path className="skin dim" d="M249 435C254 443 266 443 271 435V442C266 449 254 449 249 442Z" />
+    <path className="organ cloth" d="M239 449C226 453 208 456 196 463C181 472 177 490 176 514H344C343 490 339 472 324 463C312 456 294 453 281 449C278 459 270 465 260 465C250 465 242 459 239 449Z" />
+    <path className="seam" d="M239 449C242 460 250 466 260 466C270 466 278 460 281 449M201 514C199 502 200 493 204 485M319 514C321 502 320 493 316 485" />
+    <g transform="translate(0 7)"><ellipse className="skin dim" cx="235" cy="405" rx="4.500" ry="6.500" /><ellipse className="skin dim" cx="285" cy="405" rx="4.500" ry="6.500" />
+    <path className="skin" d="M236 398C236 381 246 374 260 374C274 374 284 381 284 398C284 414 277 425 268 429.500C263 432 257 432 252 429.500C243 425 236 414 236 398Z" />
+    <path className="hair" d="M234 401C231 386 240 373 257 372C274 371 288 381 286 401C284 396 282 391 277 387C269 391 257 391 249 385C243 389 237 393 234 401Z" />
+    <Face mood={mood} /></g>
+  </g>
+}
+function Baby({ mood }: { mood: Mood }) {
+  return <g transform={PEOPLE}>
+    <path className="organ cloth" d="M196 512C190 472 212 446 260 446C308 446 330 472 324 512Z" />
+    <path className="seam" d="M205 474C232 480 262 470 286 451M315 474C303 466 294 459 286 451" />
+    <ellipse className="skin dim" cx="231" cy="424" rx="4.500" ry="6" /><ellipse className="skin dim" cx="289" cy="424" rx="4.500" ry="6" />
+    <path className="skin" d="M260 387C279 387 290 400 290 418C290 438 278 451 260 451C242 451 230 438 230 418C230 400 241 387 260 387Z" />
+    <path className="curl" d="M258 389C256 379 268 375 270 382C271 387 264 388 263 384" />
+    <g transform="translate(0 19)"><Face mood={mood} asleep /></g>
+  </g>
+}
+function Face({ mood, asleep }: { mood: Mood; asleep?: boolean }) {
+  const shut = asleep || mood === 'unwell'
+  return <g className="face">
+    {mood === 'well' && <><circle className="cheek" cx="245.500" cy="412" r="4.600" /><circle className="cheek" cx="274.500" cy="412" r="4.600" /></>}
+    {shut ? <path d={mood === 'unwell' ? 'M246.500 403Q251 406.500 255.500 403M264.500 403Q269 406.500 273.500 403' : 'M246.500 402Q251 406 255.500 402M264.500 402Q269 406 273.500 402'} />
+      : <><ellipse className="eye" cx="251" cy="403" rx="2.700" ry="3.500" /><ellipse className="eye" cx="269" cy="403" rx="2.700" ry="3.500" /><circle className="glint" cx="252" cy="401.700" r=".9" /><circle className="glint" cx="270" cy="401.700" r=".9" /></>}
+    {(!asleep || mood === 'unwell') && <path className="brow" d={mood === 'unwell' ? 'M245 397.500Q249 393.500 254 392.500M275 397.500Q271 393.500 266 392.500' : mood === 'well' ? 'M245.500 395Q250 391.500 255 393.500M274.500 395Q270 391.500 265 393.500' : 'M245.500 396Q250 393.500 255 395M274.500 396Q270 393.500 265 395'} />}
+    <path className="nose" d="M260.500 405.500Q263 410 259 411" />
+    {mood === 'well' && !asleep ? <><path className="grin" d="M251.500 416Q260 419.500 268.500 416Q267 425 260 425Q253 425 251.500 416Z" /><path className="teeth" d="M253.500 417.200Q260 419.800 266.500 417.200L265.700 419Q260 421 254.300 419Z" /></>
+      : <path d={mood === 'unwell' ? 'M253.500 422.500Q260 417 266.500 422.500' : mood === 'well' ? 'M253 417Q260 423 267 417' : 'M254 418.500Q260 422 266 418.500'} />}
+  </g>
 }
 
 export function Silhouette({ of }: { of: OwnerId }) {

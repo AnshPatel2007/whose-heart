@@ -4,7 +4,8 @@
 :root{
   --night:#2A0C14; --deep:#3D141F; --shade:#632839; --paper:#FFF5EC; --shell:#F6E4D8; --line:#DDBFB2;
   --ink:#2A1216; --muted:#6B4F55; --fresh:#FF6A5C; --used:#7DB2FF; --press:#B3202C; --press-dark:#8C1520; --gold:#FFC857;
-  --tissue:#F3AFA6; --tissue-dark:#8F4650; --mixed:#C58BC6; --muscle:#CF4C63; --faint:#8E6B72;
+  --tissue:#F3AFA6; --tissue-dark:#8F4650; --mixed:#C58BC6; --muscle:#CF4C63; --lining:#EE8F98; --hollow:#7B2B3E; --faint:#8E6B72;
+  --skin:#D79A76; --skin-dim:#BE7F5C; --hair:#8B4A34;
   --fresh-ink:#B3202C; --used-ink:#2B5BA8;
   --sign:"Sign","Arial Narrow",Impact,sans-serif; --read:"Reading","Segoe UI",system-ui,sans-serif;
   --pad:clamp(1.125rem,2.600vw,2.250rem);

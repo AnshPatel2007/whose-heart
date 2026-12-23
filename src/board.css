@@ -3,6 +3,7 @@
 .board .end{text-anchor:end}.board .start{text-anchor:start}
 .board .big{font-size:27px;letter-spacing:.03em}
 .board .ink{fill:var(--ink)}
+.board .worn{font-size:23px;letter-spacing:.04em}
 .board .side{font-size:21px;letter-spacing:.04em}
 .board .name{fill:var(--gold);font-size:19px;font-weight:750;letter-spacing:.01em;paint-order:stroke;stroke:var(--night);stroke-width:5px;stroke-linejoin:round}
 
@@ -14,18 +15,33 @@
 .gill{fill:var(--tissue-dark)}
 .threads{fill:none;stroke:var(--tissue);stroke-width:8;stroke-linecap:round}
 .arch{fill:none;stroke:var(--paper);stroke-width:10;stroke-linecap:round}
-.face{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.tiny{fill:none;stroke:var(--tissue-dark);stroke-width:3.500;stroke-linecap:round;opacity:.55}
+
+/* people */
+.skin{fill:var(--skin);transition:fill .8s}.skin.dim{fill:var(--skin-dim)}
+[data-state=fed] .skin{fill:#E0A07C}[data-state=fed] .skin.dim{fill:#C98560}
+[data-state=starved] .skin{fill:#93A6C8}[data-state=starved] .skin.dim{fill:#7B8FB4}
+.hair{fill:var(--hair)}
+.curl{fill:none;stroke:var(--hair);stroke-width:4;stroke-linecap:round}
+.seam{fill:none;stroke:#E4CDBE;stroke-width:3.500;stroke-linecap:round}
+.face path{fill:none;stroke:var(--ink);stroke-width:2.600;stroke-linecap:round}
+.face .eye{fill:var(--ink)}.face .glint,.face .teeth{fill:#fff;stroke:none}
+.face .brow{stroke:#5E2D20;stroke-width:2.500}
+.face .nose{stroke:var(--skin-dim);stroke-width:2.200}[data-state=starved] .face .nose{stroke:#7B8FB4}
+.face .grin{fill:var(--press-dark);stroke:none}
+.cheek{fill:#F2755F;opacity:.42}
 [data-part=body] .organ{fill:var(--paper)}
-[data-part=body][data-state=starved] .organ{fill:#A9BCD6}
-[data-part=body][data-state=fed] .organ{fill:#FFD3C4}
+[data-part=body][data-state=starved] .organ:not(.cloth){fill:#A9BCD6}
+[data-part=body][data-state=fed] .organ:not(.cloth){fill:#FFD3C4}
 .over{pointer-events:none}
 .flood{fill:#9FDCE8;transform:translateY(90px);transition:transform 1.600s ease-in}
 [data-state=flood] .flood{transform:none}
 
 /* the heart */
 .muscle{fill:var(--muscle);stroke-width:4;stroke-linejoin:round}
-.valve{fill:none;stroke:var(--paper);stroke-width:4.500;stroke-linecap:round}
-.blood{fill:var(--deep);stroke:var(--night);stroke-width:3;stroke-linejoin:round;transition:fill .5s}
+.valve{fill:none;stroke:var(--lining);stroke-width:4;stroke-linecap:round;transition:stroke .5s}
+.running .valve{stroke:var(--paper)}
+.blood{fill:var(--hollow);stroke:var(--lining);stroke-width:3.500;stroke-linejoin:round;transition:fill .5s}
 .gap{stroke:none}
 .pump{transition:fill .5s,d .5s cubic-bezier(.3,1.500,.6,1)}
 [data-blood=fresh] .blood{fill:var(--fresh)}
@@ -87,7 +103,7 @@
 @keyframes beat{0%,38%,100%{transform:scale(1)}14%{transform:scale(1.030)}}
 
 /* small copies of a finished drawing */
-.mini .board text,.mini .air,.mini .valve,.mini .face{display:none}
+.mini .board text,.mini .air,.mini .valve,.mini .tiny{display:none}
 .mini .vessel .tube{stroke-width:13}
 .mini .vessel .edge{stroke-width:26}
 
