@@ -45,7 +45,7 @@ export function Teacher() {
           {t.students + t.laterCount === 0 ? <p className="note">No codes found. A code looks like 7K3Q-9XPA-2MTR.</p> : <>
             {t.students > 0 && <h2>{t.right.first} of {t.students} drew a human heart at first. From memory at the end, {t.right.again} of {t.drewAgain} did.</h2>}
             {t.startedWrong > 0 && <p>Of the {t.startedWrong} who started with something else, {t.fixed} drew it right from memory.</p>}
-            {t.laterCount > 0 && <p>Two days later, {t.right.later} of {t.laterCount} drew a human heart. {t.linked} of those codes match a first visit.</p>}
+            {t.laterCount > 0 && <p>Two days later, {t.right.later} of {t.laterCount} drew a human heart. {t.linked} of those codes {t.linked === 1 ? 'matches' : 'match'} a first visit.</p>}
             <table className="class"><thead><tr><th scope="col">Heart</th><th scope="col">First</th><th scope="col">From memory</th><th scope="col">Two days later</th></tr></thead>
               <tbody>{t.rows.map(r => <tr key={r.kind}><th scope="row">{cardOf(r.kind).name}</th>{cell(r.first, 'first')}{cell(r.again, 'again')}{cell(r.later, 'later')}</tr>)}</tbody></table>
             {common && <div className="ask"><p>The most common other heart was <strong>{cardOf(common.kind).name}</strong> ({common.first}). A question to open with:</p><p><strong>{cardOf(common.kind).ask}</strong></p></div>}

@@ -89,6 +89,7 @@ export function Board({ drawing, label, run, walls, hard, person, baby, names, g
   }, [!change])
 
   const flooded = !!run?.problems.includes('lungs-flood'), backed = !!run?.problems.includes('veins-back-up')
+  const center = (p: Part) => p === 'body' && !person && !baby ? [218, 494] : CENTER[p] // the plain body sits higher than a person's shirt
   const body = !run ? 'idle' : run.works ? 'fed' : run.problems.some(p => p === 'stale' || p === 'too-little' || p === 'still') ? 'starved' : 'fed'
 
   const part = (p: Part, shape: ReactNode, state?: string) => {
@@ -162,8 +163,8 @@ export function Board({ drawing, label, run, walls, hard, person, baby, names, g
         <path className="arrow" d="M-9 -11L11 0L-9 11Z" transform={`translate(${x} ${y}) rotate(${turn})`} />
         {press && <circle className="hit" cx={x} cy={y} r="17" onClick={press} />}
       </g>)}
-      {change && !drawing && from === null && !drag && PARTS.map(p => <circle key={p} className="begin" cx={CENTER[p][0]} cy={CENTER[p][1]} r="9" />)}
-      {drag && <path className="reach" d={`M${CENTER[drag.from].join(' ')}L${drag.x} ${drag.y}`} />}
+      {change && !drawing && from === null && !drag && PARTS.map(p => <circle key={p} className="begin" cx={center(p)[0]} cy={center(p)[1]} r="9" />)}
+      {drag && <path className="reach" d={`M${center(drag.from).join(' ')}L${drag.x} ${drag.y}`} />}
     </g>
     {Object.entries(labels).map(([key, name]) => {
       const [x, y] = ROUTES[key].arrow, left = x < 260, at = x + (left ? -19 : 19), [a, b] = name!.split(' ')

@@ -14,7 +14,7 @@ async function meet(id) {
   await inspect(page, 'meet-' + id)
   if (!people.includes(id)) {
     await press(page, 'Now put it in a person')
-    await see(page, { trout: 'The lungs flood', crab: 'At rest, it works', frog: 'The lungs flood', grasshopper: 'Used blood goes around again', galen: 'The heart runs dry', jellyfish: 'Nothing moves', nobody: /./ }[id])
+    await see(page, { trout: 'The lungs flood', crab: 'At rest, it works', frog: 'The lungs flood', grasshopper: 'Used blood goes around again', galen: 'The heart runs dry', jellyfish: 'Nothing moves', nobody: 'Nothing reaches the body' }[id])
     await see(page, CARDS[id].ask)
     await inspect(page, 'person-' + id, ['laptop', 'phone'])
     await press(page, 'Rebuild it')

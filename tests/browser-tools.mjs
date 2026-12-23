@@ -65,7 +65,17 @@ export async function clickVessel(page, key) {
   const box = await page.locator(`.stage [data-arrow="${key}"] .arrow`).boundingBox()
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
 }
-/** Accessibility scan, sideways-scroll check and picture at one or more sizes. */
+/** Anything drawn that the edge of its own picture cuts off, such as a climber who loses their head at the top of the stairs. */
+const cutOff = page => page.evaluate(() => [...document.querySelectorAll('svg')].flatMap(svg => {
+  const frame = svg.getBoundingClientRect(), painted = color => !['none', 'transparent', 'rgba(0, 0, 0, 0)'].includes(color)
+  if (!frame.width || getComputedStyle(svg).overflow === 'visible') return []
+  return [...svg.querySelectorAll('path, circle, ellipse, rect, text')].filter(shape => {
+    const look = getComputedStyle(shape), box = shape.getBoundingClientRect()
+    if (shape.closest('defs, clipPath, [clip-path]') || look.display === 'none' || look.visibility === 'hidden' || look.opacity === '0' || !(painted(look.fill) || painted(look.stroke)) || !(box.width || box.height)) return false
+    return box.top < frame.top - 1.5 || box.left < frame.left - 1.5 || box.right > frame.right + 1.5 || box.bottom > frame.bottom + 1.5
+  }).map(shape => `${svg.getAttribute('class')}: ${shape.getAttribute('class') || shape.parentElement.closest('[class]').getAttribute('class') + ' ' + shape.tagName}`)
+}))
+/** Accessibility scan, checks for sideways scrolling and cut-off drawings, and a picture at one or more sizes. */
 export async function inspect(page, name, sizes = ['laptop', 'tablet', 'phone', 'small']) {
   const was = page.viewportSize()
   for (const size of sizes) {
@@ -74,6 +84,7 @@ export async function inspect(page, name, sizes = ['laptop', 'tablet', 'phone', 
     await page.evaluate(async () => { scrollTo(0, 0); await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))) })
     const wide = await page.evaluate(() => document.documentElement.scrollWidth)
     assert.ok(wide <= width, `${name} is ${wide} wide on a ${width} screen`)
+    assert.deepEqual(await cutOff(page), [], `${name} at ${size}: part of a drawing is cut off`)
     if (size === sizes[0] || size === 'phone') {
       if (!await page.evaluate(() => !!window.axe)) await page.evaluate(axe.source)
       const found = await page.evaluate(async () => (await window.axe.run({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map(v => v.id + ': ' + v.nodes.slice(0, 3).map(n => n.target.join(' ') + ' ' + n.failureSummary.replace(/\s+/g, ' ')).join(' | ')))

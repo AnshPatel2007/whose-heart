@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ALL_DRAWINGS, canClimb, draw, swapSides, vesselsOf } from '../src/circulation.ts'
-import { CARDS, EXAMPLE, HEARTS, MIRROR, YOU, cardFor, identify, isAlmost, isHuman, nudge, swapEnds, unlocks, vesselNames } from '../src/owners.ts'
+import { ALL_DRAWINGS, canClimb, draw, inPerson, loops, swapSides, vesselsOf } from '../src/circulation.ts'
+import { CARDS, EXAMPLE, HEARTS, MIRROR, YOU, cardFor, identify, isAlmost, isHuman, nudge, swapEnds, unlocks, vesselNames, whatWentWrong } from '../src/owners.ts'
 import { SOURCES } from '../src/sources.ts'
 
 const owner = (text: string) => identify(draw(text)).owner
@@ -63,6 +63,19 @@ test('nudges depend on the drawing and the walls, and never give a vessel to dra
   assert.match(nudge(YOU, { right: 'thin', left: 'medium' }), /pushes to the whole body/)
   assert.match(nudge(EXAMPLE.trout, medium), /isn’t doing anything yet/)
   for (const h of HEARTS) assert.doesNotMatch(nudge(EXAMPLE[h], medium), /(right|left) side to|connect the/i)
+})
+
+test('when the body gets no blood, the words match what the blood is doing', () => {
+  const seen: Record<string, number> = {}
+  for (let d = 1; d < ALL_DRAWINGS; d++) {
+    const { run } = inPerson(d); if (run.problems[0] !== 'still') continue
+    // Blood can only keep moving where a loop goes through one of the pumps.
+    const pump = vesselsOf(d).some(v => v.from === 'right' || v.from === 'left' || v.to === 'right' || v.to === 'left')
+    const turning = vesselsOf(loops(d)).some(v => v.from === 'right' || v.from === 'left'), { title } = whatWentWrong(run, d)
+    assert.equal(title, turning ? 'Nothing reaches the body' : pump ? 'The heart runs dry' : 'Nothing moves', vesselsOf(d).map(v => v.from + '>' + v.to).join(' '))
+    seen[title] = (seen[title] ?? 0) + 1
+  }
+  assert.equal(Object.keys(seen).length, 3)
 })
 
 test('names fit both the usual heart and its mirror image', () => {

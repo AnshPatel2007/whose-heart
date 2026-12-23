@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { COLD, NO_NEED, NUMBERS, REST, STAIRS, TOP, VESSELS, canClimb, climb, count, inPerson, run, vesselsOf, type Climb, type Drawing, type Load, type Part, type Problem, type Run, type Walls } from './circulation.ts'
-import { EXAMPLE, MIRROR, PART_NAMES, PROBLEMS, YOU, cardFor, identify, isAlmost, isHuman, nudge, swapEnds, unlocks, type Match, type OwnerId } from './owners.ts'
+import { COLD, NO_NEED, NUMBERS, REST, STAIRS, TOP, VESSELS, canClimb, climb, count, inPerson, run, vesselsOf, type Climb, type Drawing, type Load, type Part, type Run, type Walls } from './circulation.ts'
+import { EXAMPLE, MIRROR, PART_NAMES, YOU, cardFor, identify, isAlmost, isHuman, nudge, swapEnds, unlocks, whatWentWrong, type Match, type OwnerId } from './owners.ts'
 import { SOURCES, type SourceId } from './sources.ts'
 import { Board, Silhouette, VesselList, keyOf, useDrawing } from './Board.tsx'
 import { Choice, CopyButton, Icon, Modal, download, useCalm } from './ui.tsx'
@@ -49,15 +49,6 @@ export function Readings({ run: r, need }: { run: Run; need: number }) {
   return <dl className="readings">{rows.map(([name, share, ok, good, bad]) => <div key={name} data-ok={ok}>
     <dt>{name}</dt><dd><span className="track" aria-hidden="true"><i style={{ width: Math.min(100, share * 50) + '%' }} /></span><b>{ok ? good : bad}</b></dd>
   </div>)}</dl>
-}
-export function explain(problem: Problem, d: Drawing) {
-  if (problem === 'still' && identify(d).owner === 'jellyfish') return { title: 'Nothing moves', text: 'Without a heart, nothing pushes the blood along.' }
-  if (problem === 'still' && !vesselsOf(d).some(v => v.to === 'body')) return { title: 'Nothing reaches the body', text: 'Blood keeps moving, but the body never gets any.' }
-  return PROBLEMS[problem]
-}
-function problemText(r: Run, d: Drawing) {
-  const [first, ...rest] = r.problems.map(x => explain(x, d))
-  return { title: first.title, text: first.text + (rest.length ? ' Also: ' + rest.map(x => x.title[0].toLowerCase() + x.title.slice(1)).join(', ') + '.' : '') }
 }
 
 /** Galen's idea has to run the way he pictured it: blood flows out and gets used up. No real circuit does this. */
@@ -116,7 +107,7 @@ export function MeetStep({ p, set }: { p: Progress; set: Set }) {
           : <Go><button type="button" className="primary" onClick={() => setPhase('person')}>Now put it in a person<Icon name="next" /></button></Go>}</>}
     </Split>
   }
-  const { run: r, walls } = inPerson(d), wrong = r.works ? null : problemText(r, d)
+  const { run: r, walls } = inPerson(d), wrong = r.works ? null : whatWentWrong(r, d)
   return <Split head={<Title>Now it’s in a person, sitting still.</Title>}
     board={<Board label="Your drawing, running in a resting person" drawing={d} run={r} walls={walls} person />} hint={<Legend />}>
     <h2>{wrong?.title ?? 'At rest, it works'}</h2>
@@ -130,7 +121,7 @@ export function MeetStep({ p, set }: { p: Progress; set: Set }) {
 /** What a drawing that only comes close does differently, so nothing on the board goes unexplained. */
 function effect({ exact, owner }: Match, r: Run, d: Drawing) {
   if (exact || owner === 'nobody' || !r.problems.length) return null
-  const { title, text } = problemText(r, d), words = ` In your drawing, ${title[0].toLowerCase() + title.slice(1)}. ${text}`
+  const { title, text } = whatWentWrong(r, d), words = ` In your drawing, ${title[0].toLowerCase() + title.slice(1)}. ${text}`
   return hasGills(owner) ? words.replaceAll('lungs', 'gills') : words
 }
 export function OwnerText({ match, drawing, run: r, brief }: { match: Match; drawing: Drawing; run: Run; brief?: boolean }) {
@@ -143,11 +134,11 @@ export function OwnerText({ match, drawing, run: r, brief }: { match: Match; dra
 /* ---------- 3. the stairs ---------- */
 
 export function Stairs({ steps, moving }: { steps: number | null; moving: boolean }) {
-  const w = 30, h = 9, x0 = 40, base = 118, at = steps ?? 0
+  const w = 30, h = 7, x0 = 40, base = 118, at = steps ?? 0 // low enough that the climber's head still fits at the top
   const treads = Array.from({ length: TOP }, () => `h${w}v-${h}`).join('')
   return <svg className="stairs" viewBox="0 0 380 124" role="img" aria-label={steps === null ? 'A person at the bottom of ten stairs' : `The person got up ${steps} of ${TOP} stairs`}>
     <path className="flight" d={`M2 ${base}h${x0 - w}${treads}h${376 - (x0 - w) - TOP * w}`} />
-    <path className="flag" d="M362 28v-24l-22 8 22 8" />
+    <path className="flag" d={`M362 ${base - TOP * h}v-24l-22 8 22 8`} />
     <g className="climber" data-moving={moving || undefined} data-tired={(!moving && steps !== null && steps < TOP) || undefined} data-top={(!moving && steps === TOP) || undefined}
       style={{ transform: `translate(${x0 - w / 2 - 10 + at * w}px, ${base - 2 - at * h}px)`, transitionDuration: moving ? .18 * Math.max(1, at) + 's' : '0s', transitionTimingFunction: `steps(${Math.max(1, at)}, end)` }}>
       <g><circle cx="0" cy="-34" r="6" /><path d="M0 -27V-14M0 -14L-6 -1M0 -14L7 -2M0 -24L-8 -16M0 -24L9 -20" /></g>
@@ -170,7 +161,7 @@ export function StairsStep({ p, set, meet }: { p: Progress; set: Set; meet: Meet
   }
   const tryIt = () => { set({ stairsTries: p.stairsTries + 1 }); go(pen.drawing, p.walls) }
   const show = () => { pen.reset(YOU); set({ board: YOU, walls: FIT, shown: true }); go(YOU, FIT) }
-  const settled = result && !moving, top = settled && result.steps === TOP, wrong = settled && !top ? problemText(result.run, pen.drawing) : null
+  const settled = result && !moving, top = settled && result.steps === TOP, wrong = settled && !top ? whatWentWrong(result.run, pen.drawing) : null
   const heading = !result ? 'Get this person up the stairs, fast.' : moving ? 'Going up…' : top ? p.shown ? 'This is how a person’s heart does it.' : 'They made it to the top.' : result.resting ? 'They can’t even start.' : `${result.steps} of ${TOP} stairs.`
   const wall = (side: 'right' | 'left') => <Choice label={`Wall of the ${side} side`} options={['thin', 'medium', 'thick'] as const} value={p.walls[side]} change={v => { set({ walls: { ...p.walls, [side]: v } }); clear() }} />
 
@@ -242,7 +233,7 @@ export function NewbornStep({ p, set, meet }: { p: Progress; set: Set; meet: Mee
       <From sources={['cdc', 'switches']} />
       <Go><button type="button" className="primary" onClick={done}>Last step<Icon name="next" /></button><button type="button" className="secondary" onClick={back}>Try the other way</button></Go>
     </> : <>
-      <h2>{state.run.works ? 'Fine at rest, but not for running' : problemText(state.run, d).title}</h2>
+      <h2>{state.run.works ? 'Fine at rest, but not for running' : whatWentWrong(state.run, d).title}</h2>
       <p>{state.run.works ? 'Now it’s one loop, and nothing pushes the blood on after the body. When the child runs, it backs up.' : 'Now it’s one loop, and the lungs take the full push meant for the whole body.'}</p>
       <Readings run={state.run} need={REST.need} />
       <Go><button type="button" className="primary" onClick={back}><Icon name="undo" />Put it back</button></Go>

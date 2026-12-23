@@ -1,5 +1,5 @@
 // Whose heart did the learner draw? Matching follows what the blood does, not how the drawing looks.
-import { bit, canClimb, count, draw, has, loops, reaches, swapSides, vesselsOf, type Drawing, type Part, type Problem, type Side, type Vessel, type Walls } from './circulation.ts'
+import { bit, canClimb, count, draw, has, loops, reaches, swapSides, vesselsOf, type Drawing, type Part, type Problem, type Run, type Side, type Vessel, type Walls } from './circulation.ts'
 import type { SourceId } from './sources.ts'
 
 export const HEARTS = ['you', 'mirror', 'trout', 'crab', 'frog', 'grasshopper', 'newborn', 'before-birth', 'galen', 'jellyfish'] as const
@@ -180,13 +180,22 @@ export function cardFor(m: Match): Card {
 /** The field guide card a drawing unlocks. */
 export const unlocks = (d: Drawing): OwnerId => { const m = identify(d); return isAlmost(m) ? 'nobody' : m.owner }
 
-/** Plain words for what went wrong. */
-export const PROBLEMS: Record<Problem, { title: string; text: string }> = {
+type Words = { title: string; text: string }
+const PROBLEMS: Record<Problem, Words> = {
   still: { title: 'The heart runs dry', text: 'Blood isn’t coming back, so there’s nothing left to pump.' },
   'lungs-flood': { title: 'The lungs flood', text: 'The push is too strong for them, and fluid leaks in.' },
   'veins-back-up': { title: 'Blood backs up in the veins', text: 'It’s piling up after the body, with nothing to push it on.' },
   stale: { title: 'Used blood goes around again', text: 'Too much of the blood reaching the body hasn’t been back to the lungs.' },
   'too-little': { title: 'The body runs low on oxygen', text: 'Blood is moving too slowly to bring the body what it needs.' }
+}
+const NO_PUMP: Words = { title: 'Nothing moves', text: 'Without a heart, nothing pushes the blood along.' }
+const LEFT_OUT: Words = { title: 'Nothing reaches the body', text: 'Blood keeps moving, but the body never gets any.' }
+
+/** Plain words for what went wrong, matching what the board shows. When the body gets no blood, that depends on whether any is moving elsewhere. */
+export function whatWentWrong(r: Run, d: Drawing): Words {
+  const still = r.vessels.some(f => f >= .05) ? LEFT_OUT : identify(d).owner === 'jellyfish' ? NO_PUMP : PROBLEMS.still
+  const [first, ...rest] = r.problems.map(p => p === 'still' ? still : PROBLEMS[p])
+  return { title: first.title, text: first.text + (rest.length ? ' Also: ' + rest.map(x => x.title[0].toLowerCase() + x.title.slice(1)).join(', ') + '.' : '') }
 }
 
 /** A push in the right direction that depends on what the learner has built. */

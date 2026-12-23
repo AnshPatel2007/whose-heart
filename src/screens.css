@@ -78,7 +78,7 @@ details p{margin-top:.25rem;font-size:1rem}
 .climber[data-tired] g{animation:pant .5s ease-in-out infinite alternate}
 .climber[data-top] g{animation:cheer .32s ease-out 4 alternate}
 @keyframes pant{to{transform:translateY(1.500px)}}
-@keyframes cheer{to{transform:translateY(-7px)}}
+@keyframes cheer{to{transform:translateY(-5px)}}
 .outcome{display:grid;gap:.375rem;align-content:start}
 .walls{display:grid;grid-template-columns:1fr 1fr;gap:.875rem}
 .choice legend{font-weight:600;font-size:1rem;margin-bottom:.25rem}

@@ -92,7 +92,7 @@
 .vessel[data-swollen] .tube{stroke-width:27;animation:bulge .8s ease-in-out infinite alternate}
 .vessel[data-swollen] .edge{stroke-width:35}
 @keyframes bulge{to{stroke-width:32}}
-.vessel[data-chosen] .edge{stroke:var(--gold);stroke-width:31}
+.vessel[data-chosen] .edge{stroke:var(--gold);stroke-width:26}
 .vessel[data-chosen] .arrow{fill:var(--gold)}
 
 .running [data-state=beating]{animation:beat .95s ease-in-out infinite;transform-origin:260px 280px}
