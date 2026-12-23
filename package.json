@@ -1,8 +1,10 @@
 {
   "name": "whose-heart",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "private": true,
   "description": "Draw a heart from memory. Press start. Find out whose it is.",
+  "homepage": "https://anshpatel2007.github.io/whose-heart/",
+  "repository": "github:AnshPatel2007/whose-heart",
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22.18.0" },
