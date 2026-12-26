@@ -41,6 +41,34 @@ The next step is a class. One section uses the app before the circulation unit, 
 
 **December 25, 2026.** Ten adults have tried the app. Their comments were short and positive, mostly that it was great. That's encouraging, but it doesn't answer any of the four questions above. We don't have their result codes yet, so we can't say whose heart each person drew first or whether their drawings improved.
 
+## Practice run with an AI, not people
+
+**December 25, 2026.** An AI model (Claude) played the live app, version 1.0.3, as ten made-up adults. It chose each next move after reading what the screen had just said. None of these are real people, and they aren't the ten adults above.
+
+**This says nothing about learning.** The AI already knew the answer and had seen the app's code. It also chose every wrong drawing and every drawing from memory. We used it to look for places where the app confuses people or breaks.
+
+| Made-up person | Device | First drawing | Tries to climb the stairs | Tries on the newborn | From memory |
+|---|---|---|---|---|---|
+| Retired bus driver, 71 | Laptop, zoomed to 200% | Grasshopper | 6 | 1 | Galen, then fixed it |
+| Hospital nurse, 41 | Laptop | You | 2 | 1 | You |
+| First-year nursing student, 19 | Phone | Trout | 3 | 2 | You |
+| Biology teacher, 52 | Laptop | Mirror you | 1 | 1 | You |
+| Accountant, 35 | Laptop | Trout | 4 | 2 | You |
+| Line cook, 27 | Small phone | Galen | 6 | 1 | Trout, then asked to see a person's |
+| Parent of two, 44 | Tablet | Crab | 3 | 2 | You |
+| Electrician, 31 | Phone | Newborn | 2 | 1 | You |
+| Office manager, 58 | Laptop, keyboard only | Frog | 4 | 1 | You |
+| Delivery driver, 38, second-language reader | Small phone | You, before birth | 3 | 1 | Mirror you |
+
+All ten visits could be finished, with no errors, no sideways scrolling and ten readable result codes. Four used the hint. The tries leave out repeats we caused by reloading the page between rounds.
+
+What it found:
+
+1. **On a small phone, the main button covers what matters.** At 360 by 640, the reason a heart failed and the hint both sit below the screen, so it's easy to miss them.
+2. **A right drawing can look wrong.** Eight of the ten had the full human path and were still told "They can't even start." Both walls begin at medium, which is too strong for the lungs. The app only says "The path works" in a hint, and the hint appears after two tries.
+3. **At 200% zoom, dragging to the body doesn't work without scrolling,** because the body starts below the screen. Clicking one part and then the other does work.
+4. **One hint is worded for a single shortcut.** It asks "Which vessel lets blood skip the lungs?" even when the drawing has two.
+
 ## Changes
 
 - December 23, 2026: redrew the heart and the body after feedback that the body looked like a robot. The steps and the counting stayed the same.

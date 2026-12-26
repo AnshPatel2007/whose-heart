@@ -256,6 +256,8 @@ When we moved the numbers by up to 30%, other hearts climbed in 8 of the 86 vers
 
 **Ten adults have tried it.** Their comments were positive but short, so they don't show how well the app teaches. The [testing plan](docs/testing.md) was written before anyone tried it, and it says what would change our mind. Results go in the same file.
 
+**An AI practice run, separate from those ten people.** An AI model played the live app as ten made-up adults to look for confusing spots. It can't show learning, because the AI already knew the answer. It found [four things to improve](docs/testing.md#practice-run-with-an-ai-not-people), mostly on small phones.
+
 ## For teachers
 
 1. Share [the link](https://anshpatel2007.github.io/whose-heart/) before you teach circulation. Each student ends with a short code.
