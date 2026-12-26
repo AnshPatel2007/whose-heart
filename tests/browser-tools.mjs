@@ -11,7 +11,7 @@ if (process.platform === 'win32' && existsSync(local)) process.env.PLAYWRIGHT_BR
 const browsers = await import('playwright')
 const patience = process.env.CI ? 3 : 1 // shared build machines are slower
 
-export const SIZES = { laptop: [1366, 768], tablet: [960, 850], phone: [390, 844], small: [360, 640] }
+export const SIZES = { laptop: [1366, 768], tablet: [960, 850], phone: [390, 844], small: [360, 640], zoomed: [683, 340] } // zoomed: a small laptop at 200%
 const file = pathToFileURL('dist/index.html').href, dir = '.test-output'
 mkdirSync(dir, { recursive: true })
 const browser = await browsers[process.env.BROWSER || 'chromium'].launch()
@@ -60,6 +60,12 @@ export async function drag(page, text) {
 export async function tap(page, text) {
   for (const pair of text.split(' ')) for (const p of pair.split('>')) { const [x, y] = await spot(page, p); await page.touchscreen.tap(x, y) }
 }
+/** On screen right now, without scrolling, and not under the button that phones keep at the bottom. */
+export const inView = (page, selector) => page.waitForFunction(q => {
+  const box = document.querySelector(q)?.getBoundingClientRect(), bar = document.querySelector('.go')
+  const floor = bar && getComputedStyle(bar).position === 'fixed' && !bar.matches(q.split(' ')[0]) ? bar.getBoundingClientRect().top : innerHeight
+  return box && box.height > 0 && box.top >= 0 && box.bottom <= floor + 1
+}, selector).catch(() => { throw new Error(selector + ' is not on screen') })
 /** Clicks a vessel on the board, at its arrow. */
 export async function clickVessel(page, key) {
   const box = await page.locator(`.stage [data-arrow="${key}"] .arrow`).boundingBox()
@@ -76,7 +82,7 @@ const cutOff = page => page.evaluate(() => [...document.querySelectorAll('svg')]
   }).map(shape => `${svg.getAttribute('class')}: ${shape.getAttribute('class') || shape.parentElement.closest('[class]').getAttribute('class') + ' ' + shape.tagName}`)
 }))
 /** Accessibility scan, checks for sideways scrolling and cut-off drawings, and a picture at one or more sizes. */
-export async function inspect(page, name, sizes = ['laptop', 'tablet', 'phone', 'small']) {
+export async function inspect(page, name, sizes = ['laptop', 'tablet', 'phone', 'small', 'zoomed']) {
   const was = page.viewportSize()
   for (const size of sizes) {
     const [width, height] = SIZES[size]

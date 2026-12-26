@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { COLD, NO_NEED, NUMBERS, REST, STAIRS, TOP, VESSELS, canClimb, climb, count, inPerson, run, vesselsOf, type Climb, type Drawing, type Load, type Part, type Run, type Walls } from './circulation.ts'
-import { EXAMPLE, MIRROR, PART_NAMES, YOU, cardFor, identify, isAlmost, isHuman, nudge, swapEnds, unlocks, whatWentWrong, type Match, type OwnerId } from './owners.ts'
+import { EXAMPLE, MIRROR, PART_NAMES, YOU, cardFor, identify, isAlmost, isHuman, nudge, pathWorks, swapEnds, unlocks, whatWentWrong, type Match, type OwnerId } from './owners.ts'
 import { SOURCES, type SourceId } from './sources.ts'
 import { Board, Silhouette, VesselList, keyOf, useDrawing } from './Board.tsx'
 import { Choice, CopyButton, Icon, Modal, download, useCalm } from './ui.tsx'
@@ -148,16 +148,17 @@ export function Stairs({ steps, moving }: { steps: number | null; moving: boolea
 
 export function StairsStep({ p, set, meet }: { p: Progress; set: Set; meet: Meet }) {
   const calm = useCalm(), [result, setResult] = useState<Climb | null>(null), [moving, setMoving] = useState(false), [hint, setHint] = useState(false)
-  const [from, setFrom] = useState<Part | null>(null), [compared, setCompared] = useState(false), timer = useRef(0)
+  const [from, setFrom] = useState<Part | null>(null), [compared, setCompared] = useState(false), timer = useRef(0), told = useRef<HTMLParagraphElement>(null)
   const clear = () => { clearTimeout(timer.current); setResult(null); setMoving(false); setHint(false) }
   const pen = useDrawing(p.board, board => { set({ board }); clear() })
   useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => { if (hint) told.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }) }, [hint]) // on phones it would land out of sight
 
   const go = (d: Drawing, walls: Walls) => {
     const r = climb(d, walls), quiet = calm || r.steps === 0
     clearTimeout(timer.current); setHint(false); setResult(r); setMoving(!quiet); meet(unlocks(d))
     if (!quiet) timer.current = window.setTimeout(() => setMoving(false), 180 * r.steps + 250)
-    scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
+    for (const place of [window, document.querySelector('.panel')]) place?.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' })
   }
   const tryIt = () => { set({ stairsTries: p.stairsTries + 1 }); go(pen.drawing, p.walls) }
   const show = () => { pen.reset(YOU); set({ board: YOU, walls: FIT, shown: true }); go(YOU, FIT) }
@@ -170,12 +171,12 @@ export function StairsStep({ p, set, meet }: { p: Progress; set: Set; meet: Meet
     hint={from ? askHint(from, pen.drawing) : result ? <Legend /> : askHint(from, pen.drawing)}>
     {top ? <TopOfStairs p={p} set={set} compared={compared} setCompared={setCompared} drawing={pen.drawing} /> : <>
       <div role="status" className="outcome">
-        {wrong ? <><h2>{wrong.title}</h2><p>{wrong.text}</p><span className="sr">{heading}</span></>
+        {wrong ? <><h2>{wrong.title}</h2><p>{wrong.text}{pathWorks(pen.drawing) && <strong> Your path works. Now look at the walls.</strong>}</p><span className="sr">{heading}</span></>
           : <><h2>{moving ? 'Watch the vessels' : 'Change what you like, then try it'}</h2><p>Move the vessels, change the walls, or both. A thicker wall pushes harder.</p></>}
       </div>
       {wrong && <Readings run={result!.run} need={result!.resting ? REST.need : STAIRS.need} />}
       <div className="walls">{wall('right')}{wall('left')}</div>
-      {hint && <p className="ask" role="status">{nudge(pen.drawing, p.walls)}</p>}
+      {hint && <p ref={told} className="ask" role="status">{nudge(pen.drawing, p.walls)}</p>}
       <Go><button type="button" className="primary" disabled={!pen.drawing || moving} onClick={tryIt}><Icon name="play" />Try the stairs</button>
         {p.stairsTries >= 2 && !hint && <button type="button" className="secondary" onClick={() => setHint(true)}><Icon name="bulb" />Hint</button>}</Go>
       <VesselList pen={pen} />

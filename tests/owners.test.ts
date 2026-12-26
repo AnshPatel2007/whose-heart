@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ALL_DRAWINGS, canClimb, draw, inPerson, loops, swapSides, vesselsOf } from '../src/circulation.ts'
-import { CARDS, EXAMPLE, HEARTS, MIRROR, YOU, cardFor, identify, isAlmost, isHuman, nudge, swapEnds, unlocks, vesselNames, whatWentWrong } from '../src/owners.ts'
+import { CARDS, EXAMPLE, HEARTS, MIRROR, YOU, cardFor, identify, isAlmost, isHuman, nudge, pathWorks, swapEnds, unlocks, vesselNames, whatWentWrong } from '../src/owners.ts'
 import { SOURCES } from '../src/sources.ts'
 
 const owner = (text: string) => identify(draw(text)).owner
@@ -62,6 +62,7 @@ test('nudges depend on the drawing and the walls, and never give a vessel to dra
   assert.match(nudge(YOU, medium), /side that pushes into the lungs/)
   assert.match(nudge(YOU, { right: 'thin', left: 'medium' }), /pushes to the whole body/)
   assert.match(nudge(EXAMPLE.trout, medium), /isn’t doing anything yet/)
+  assert.match(nudge(draw('right>lungs lungs>left left>body body>right right>body body>left'), medium), /^Where can blood skip/, 'true for one shortcut or two')
   for (const h of HEARTS) assert.doesNotMatch(nudge(EXAMPLE[h], medium), /(right|left) side to|connect the/i)
 })
 
@@ -92,4 +93,13 @@ test('a part can never be made to feed itself', () => {
 test('every card has a source, and every source has a secure link and says what it backs', () => {
   for (const h of HEARTS) { assert.ok(CARDS[h].sources.length, h); assert.ok(CARDS[h].riddle, h) }
   for (const [id, s] of Object.entries(SOURCES)) { assert.match(s.url, /^https:\/\//, id); assert.ok(s.backs && s.short && s.title, id) }
+})
+test('only a drawing with the whole human path is told that its path works', () => {
+  let told = 0
+  for (let d = 1; d < ALL_DRAWINGS; d++) if (pathWorks(d)) {
+    told++
+    assert.ok((d & YOU) === YOU || (d & MIRROR) === MIRROR); assert.ok(canClimb(d))
+  }
+  assert.equal(told, 16)
+  assert.ok(pathWorks(YOU) && pathWorks(MIRROR) && !pathWorks(EXAMPLE['before-birth']) && !pathWorks(EXAMPLE.trout))
 })

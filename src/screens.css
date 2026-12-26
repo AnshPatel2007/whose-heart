@@ -25,7 +25,7 @@
 .legend .used{background:var(--used) linear-gradient(90deg,var(--night) 58%,transparent 0) 0 50%/.750rem .25rem repeat-x}
 .hint b{color:var(--gold);font-weight:650}
 
-.panel{display:flex;overflow:auto;min-height:0;padding:1.500rem var(--pad)}
+.panel{position:relative;display:flex;overflow:auto;min-height:0;padding:1.500rem var(--pad)}
 .panel-body{margin:auto 0;width:100%;max-width:38rem;display:flex;flex-direction:column;gap:.9375rem}
 .panel-body>.primary,.panel-body>.secondary,.panel-body>.quiet,.panel-body>.link,.dialog-body>.quiet{align-self:flex-start;justify-self:start}
 .panel-body>.quiet,.dialog-body>.quiet{margin-left:-.625rem}
@@ -182,13 +182,16 @@ tbody th{font-weight:600}
   .top nav a{font-size:.875rem}
   .long{display:none}.short{display:inline}
   .brand span{white-space:nowrap}
-  .with-stairs{grid-template-columns:1fr;gap:.25rem}
-  .stairs{max-height:5.750rem}
+  .with-stairs{gap:.75rem;min-height:3.500rem}
+  .with-stairs h1{font-size:1.625rem}
   .stage{height:clamp(16rem,44dvh,30rem)}
+  .split:has(.with-stairs,.readings) .stage{height:clamp(14rem,38dvh,30rem)}
   .legend{gap:.25rem .875rem;font-size:.875rem}
   .legend span{gap:.375rem}
   .legend i{width:1.500rem}
-  .panel{padding-bottom:6.500rem}
+  .panel{padding:.75rem var(--pad) 6.500rem}
+  .outcome{gap:.25rem}
+  .panel-body:not(:has(.walls))>.readings{order:1}
   .go{position:fixed;z-index:3;inset:auto 0 0;flex-wrap:nowrap;padding:.625rem var(--pad) calc(.625rem + env(safe-area-inset-bottom));background:var(--paper);border-top:2px solid var(--line)}
   .go .primary{flex:1;white-space:nowrap}
   .readings div{grid-template-columns:1fr;gap:.125rem}
@@ -197,4 +200,30 @@ tbody th{font-weight:600}
 }
 @media (max-width:23.750rem){
   .brand svg{display:none}
+}
+/* Short, wide screens: a phone on its side, or a laptop zoomed in. The board and the main button both stay in view. */
+@media (min-width:36rem) and (max-height:34rem){
+  #root:has(.split){height:100dvh;min-height:19rem}
+  .long{display:none}.short{display:inline}
+  .brand span{white-space:nowrap}
+  .split{grid-template-columns:minmax(0,1fr) minmax(0,1.100fr)}
+  .top:has(+.split){flex-wrap:nowrap;min-height:2.750rem;padding-block:0}
+  .top:has(+.split) .steps{order:0;flex:0 1 8rem}
+  .top:has(+.split) .steps li{font-size:0;padding:0}
+  .pane{grid-template-rows:auto minmax(0,1fr) auto;gap:.25rem;padding-bottom:.375rem}
+  .pane h1{font-size:1.500rem}
+  .pane .owner-name{font-size:min(calc(98cqi / var(--wide)),4.500rem)}
+  .sub{font-size:.9375rem;margin-top:.125rem}
+  .stage{height:auto}
+  .hint{font-size:.9375rem;min-height:1.375rem}
+  .legend{font-size:.8125rem;gap:.125rem .625rem}
+  .legend span{gap:.3125rem}
+  .legend i{width:1.500rem}
+  .with-stairs{gap:.75rem}
+  .with-stairs h1{font-size:1.375rem}
+  .stairs{max-height:3.500rem}
+  .panel{overflow:auto;padding:.75rem var(--pad) 0;scroll-padding-bottom:5rem}
+  .panel-body{gap:.625rem;padding-bottom:.5rem}
+  .walls{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+  .panel-body>.go{position:sticky;bottom:0;z-index:1;background:var(--paper);padding-block:.5rem}
 }

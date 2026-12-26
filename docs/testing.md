@@ -62,14 +62,17 @@ The next step is a class. One section uses the app before the circulation unit, 
 
 All ten visits could be finished, with no errors, no sideways scrolling and ten readable result codes. Four used the hint. The tries leave out repeats we caused by reloading the page between rounds.
 
-What it found:
+What it found, and what we changed the same day in version 1.0.4:
 
-1. **On a small phone, the main button covers what matters.** At 360 by 640, the reason a heart failed and the hint both sit below the screen, so it's easy to miss them.
-2. **A right drawing can look wrong.** Eight of the ten had the full human path and were still told "They can't even start." Both walls begin at medium, which is too strong for the lungs. The app only says "The path works" in a hint, and the hint appears after two tries.
-3. **At 200% zoom, dragging to the body doesn't work without scrolling,** because the body starts below the screen. Clicking one part and then the other does work.
-4. **One hint is worded for a single shortcut.** It asks "Which vessel lets blood skip the lungs?" even when the drawing has two.
+1. **On a small phone, the main button covers what matters.** At 360 by 640, the reason a heart failed and the hint both sat below the screen, so it was easy to miss them. *Fixed:* the reason now shows without scrolling, and pressing Hint brings the hint into view.
+2. **A right drawing can look wrong.** Eight of the ten had the full human path and were still told "They can't even start." Both walls begin at medium, which is too strong for the lungs. The app only said "The path works" in a hint, and the hint appeared after two tries. *Fixed:* the first failed try now also says "Your path works. Now look at the walls." The app says this only when the drawing has the whole human path and the right walls would get it up the stairs.
+3. **At 200% zoom, dragging to the body didn't work without scrolling,** because the body started below the screen. *Fixed:* on short, wide screens the board and the main button now sit side by side, and both fit.
+4. **One hint is worded for a single shortcut.** It asked "Which vessel lets blood skip the lungs?" even when the drawing had two. *Fixed:* it now asks "Where can blood skip the lungs?"
+
+Each fix has a test that runs on every update. The ten real adults used the version before these fixes.
 
 ## Changes
 
 - December 23, 2026: redrew the heart and the body after feedback that the body looked like a robot. The steps and the counting stayed the same.
 - December 23, 2026: fixed the message for drawings where blood never reaches the body, and the top of the stairs, where the climber's head was cut off. The steps and the counting stayed the same.
+- December 25, 2026: version 1.0.4 fixes the four problems from the AI practice run. The steps, the model, the result codes and the counting stayed the same.

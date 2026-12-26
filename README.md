@@ -233,7 +233,7 @@ The check bits catch any single wrong character, and any two neighbors typed in 
 flowchart TB
   subgraph ci ["On every update"]
     direction TB
-    push(["<b>Push to main</b>"]) --> unit["<b>25 tests</b><br>model and codes"]
+    push(["<b>Push to main</b>"]) --> unit["<b>26 tests</b><br>model and codes"]
     unit --> oracle["<b>Second program</b><br>73,710 runs"]
     push --> chromium["<b>Chrome's engine</b><br>visits, offline"]
     push --> webkit["<b>Safari's engine</b><br>visits, offline"]
@@ -250,13 +250,13 @@ The site only changes if every check passes.
 | [Every drawing](tests/circulation.test.ts), with every choice of wall thickness | 36,855 hearts run. 336 drawings can keep a resting person going. Only 32 get that person up the stairs, and all 32 contain the human path |
 | [A second program](tests/oracle.py) in Python that shares no code | The app solves for pressures. This one never does. It pushes a little blood around one loop at a time until nothing changes. The two agree on all 73,710 runs, and it caught two small mistakes, now fixed |
 | [Shifted numbers](tests/sensitivity.test.ts): the model's pushes, resistances, oxygen needs and limits moved by up to 20%, 200 times | The human heart still worked in 129 versions. In 128 of those, nothing without the human path could climb |
-| [Whole visits](tests/browser.mjs) by mouse, touch and keyboard | Pass in both engines at up to four screen sizes, with an [axe](https://github.com/dequelabs/axe-core) accessibility scan of each screen |
+| [Whole visits](tests/browser.mjs) by mouse, touch and keyboard | Pass in both engines at up to five screen sizes, with an [axe](https://github.com/dequelabs/axe-core) accessibility scan of each screen |
 
 When we moved the numbers by up to 30%, other hearts climbed in 8 of the 86 versions where the human heart worked. So the model shows how the idea works. It doesn't measure anyone.
 
 **Ten adults have tried it.** Their comments were positive but short, so they don't show how well the app teaches. The [testing plan](docs/testing.md) was written before anyone tried it, and it says what would change our mind. Results go in the same file.
 
-**An AI practice run, separate from those ten people.** An AI model played the live app as ten made-up adults to look for confusing spots. It can't show learning, because the AI already knew the answer. It found [four things to improve](docs/testing.md#practice-run-with-an-ai-not-people), mostly on small phones.
+**An AI practice run, separate from those ten people.** An AI model played the live app as ten made-up adults to look for confusing spots. It can't show learning, because the AI already knew the answer. It found [four problems](docs/testing.md#practice-run-with-an-ai-not-people), and all four are fixed.
 
 ## For teachers
 

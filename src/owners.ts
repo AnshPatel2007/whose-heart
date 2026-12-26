@@ -83,7 +83,7 @@ export const CARDS: Record<OwnerId, Card> = {
   'before-birth': {
     name: 'You, before birth', says: 'You had this heart once.',
     about: 'Before you were born, shortcuts let blood skip your lungs. They normally close soon after a baby starts to breathe.',
-    ask: 'Which vessel lets blood skip the lungs?',
+    ask: 'Where can blood skip the lungs?',
     riddle: 'A human heart with a way around the lungs.',
     sources: ['birth']
   },
@@ -168,6 +168,8 @@ export function identify(d: Drawing): Match {
 export const isHuman = (d: Drawing) => d === YOU || d === MIRROR
 /** The human path with extra vessels. Close, but it never counts as a human heart. */
 export const isAlmost = ({ owner, exact }: Match) => !exact && (owner === 'you' || owner === 'mirror')
+/** The human path is there and only the walls are off, so a failed climb isn't about the vessels. */
+export const pathWorks = (d: Drawing) => ['you', 'mirror'].includes(identify(d).owner) && canClimb(d) !== null
 export const ALMOST = { name: 'Almost you', ask: 'Follow one drop through an extra vessel. What does it miss?' }
 
 /** The card for a drawing. One that only comes close is never called the real thing. */

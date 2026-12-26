@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { fromCode } from '../src/session.ts'
 import { EXAMPLE } from '../src/owners.ts'
-import { button, finish, heading, press, see, tap, vessels, visit } from './browser-tools.mjs'
+import { button, finish, heading, inView, press, see, tap, vessels, visit } from './browser-tools.mjs'
 
 const page = await visit({ size: 'phone', touch: true })
 const reachable = async name => { // the main button is on screen without scrolling, and big enough for a thumb
@@ -74,4 +74,19 @@ await press(page, 'Finish')
 const visitCode = fromCode(await page.locator('.code').textContent())
 assert.deepEqual([visitCode.first, visitCode.again, visitCode.stairsTries, visitCode.newbornTries, visitCode.shown], [EXAMPLE.crab, EXAMPLE.frog, 5, 2, true])
 await big()
+
+// On small phones too, the reason a heart failed and the hint are on screen without scrolling. A right path is told so.
+for (const size of ['small', 'phone']) {
+  const p = await visit({ size, touch: true })
+  await tap(p, 'right>lungs lungs>body body>right')
+  await press(p, 'Start the heart'); await press(p, 'Now put it in a person')
+  await see(p, 'The lungs flood'); await inView(p, '.panel h2'); await inView(p, '.panel h2 + p')
+  await press(p, 'Rebuild it')
+  await press(p, 'Try the stairs'); await see(p, 'The lungs flood'); await inView(p, '.outcome h2'); await inView(p, '.outcome p')
+  assert.equal(await p.getByText('Your path works.').count(), 0, 'a trout’s path is not a person’s')
+  await p.getByRole('button', { name: 'Remove the vessel from the lungs to the body' }).click(); await p.evaluate(() => scrollTo(0, 0))
+  await tap(p, 'lungs>left left>body')
+  await press(p, 'Try the stairs'); await see(p, 'Your path works. Now look at the walls.'); await inView(p, '.outcome h2'); await inView(p, '.outcome p')
+  await press(p, 'Hint'); await see(p, 'The path works. Look at the side'); await inView(p, '.panel .ask')
+}
 await finish('Phone with taps')

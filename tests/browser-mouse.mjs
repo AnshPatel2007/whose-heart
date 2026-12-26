@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { fromCode } from '../src/session.ts'
 import { EXAMPLE, YOU, identify } from '../src/owners.ts'
-import { button, clickVessel, drag, finish, heading, inspect, press, saved, see, vessels, visit } from './browser-tools.mjs'
+import { button, clickVessel, drag, finish, heading, inspect, inView, press, saved, see, vessels, visit } from './browser-tools.mjs'
 
 const page = await visit()
 await heading(page, 'How does your blood travel?')
@@ -116,4 +116,14 @@ const later = fromCode(await page.locator('.code').textContent())
 assert.equal(later.pair, fromCode(code).pair, 'both codes share the random number')
 assert.equal(identify(later.again).owner, 'mirror')
 await inspect(page, '7-two-days')
+
+// A laptop zoomed to 200%: every part and the main button are on screen at once, so dragging works without scrolling
+const near = await visit({ size: 'zoomed' }), all = async () => { for (const part of ['lungs', 'right', 'left', 'body']) await inView(near, `.stage [data-part=${part}]`); await inView(near, '.go .primary') }
+await all()
+await drag(near, 'left>body body>left')
+assert.deepEqual(await vessels(near), ['body>left', 'left>body'])
+await press(near, 'Start the heart'); await heading(near, 'Grasshopper'); await inView(near, '.go .primary')
+await press(near, 'Now put it in a person'); await inView(near, '.panel h2'); await inView(near, '.go .primary')
+await press(near, 'Rebuild it'); await all()
+await press(near, 'Try the stairs'); await see(near, 'Used blood goes around again'); await inView(near, '.outcome h2')
 await finish('Mouse, start to finish')
