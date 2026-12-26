@@ -254,7 +254,7 @@ The site only changes if every check passes.
 
 When we moved the numbers by up to 30%, other hearts climbed in 8 of the 86 versions where the human heart worked. So the model shows how the idea works. It doesn't measure anyone.
 
-**People come next.** The [testing plan](docs/testing.md) was written before anyone tried the app, and it says what would change our mind. Results will go in the same file.
+**Ten adults have tried it.** Their comments were positive but short, so they don't show how well the app teaches. The [testing plan](docs/testing.md) was written before anyone tried it, and it says what would change our mind. Results go in the same file.
 
 ## For teachers
 
@@ -323,7 +323,8 @@ It works out steady flow, so it has no heartbeats, no valves opening and closing
 - [x] Ten hearts, and an owner for every drawing
 - [x] A second program that agrees with the first
 - [x] Live on phones and laptops, by keyboard, and offline
-- [ ] First five adult testers, with a redraw two days later
+- [x] Ten adults have tried it
+- [ ] Their drawings: first, from memory, and two days later
 - [ ] A biology teacher's review of all ten cards
 - [ ] One class with the app, one with a labeled diagram, and the same drawing two weeks later
 

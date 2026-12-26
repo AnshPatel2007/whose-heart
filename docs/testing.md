@@ -39,7 +39,7 @@ The next step is a class. One section uses the app before the circulation unit, 
 
 ## Results
 
-Nobody has tried it yet.
+**December 25, 2026.** Ten adults have tried the app. Their comments were short and positive, mostly that it was great. That's encouraging, but it doesn't answer any of the four questions above. We don't have their result codes yet, so we can't say whose heart each person drew first or whether their drawings improved.
 
 ## Changes
 
